@@ -3,9 +3,7 @@ package order;
 import restaurants.Restaurant;
 import java.util.Objects;
 
-
- // Represents a delivery Order.
- 
+// Represents a delivery Order.
 public class Order {
 
     private String orderId;
@@ -26,9 +24,7 @@ public class Order {
     private double finalPrice;   
     private String status;       
 
-    /**
-     * Constructs a new Order.
-     */
+    // Constructs a new Order.
     public Order(String orderId, String customerId, Restaurant restaurant,
                  int orderDay, int orderMonth, int orderYear, double baseAmount) {
         this.orderId = orderId;
@@ -43,7 +39,9 @@ public class Order {
         this.deliveryDay = 0;     
         this.deliveryMonth = 0;
         this.deliveryYear = 0;
-        this.status = "נשלח"; // Updated to Hebrew status as per requirements
+        
+        // FIXED: Status is now strictly in English to match DeliveryDataBase checks
+        this.status = "Sent"; 
 
         setFinalPrice(baseAmount);
     }
@@ -70,9 +68,7 @@ public class Order {
     public double getFinalPrice()   { return finalPrice; }
     public String getStatus()       { return status; }
 
-    
-     // Overrides equals to prevent duplicate orders in Maps.
-     
+    // Overrides equals to prevent duplicate orders in Maps.
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
