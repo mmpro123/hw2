@@ -1,5 +1,10 @@
 package users;
 
+import java.util.Objects;
+
+
+ // Represents a Customer in the Food Delivery System.
+ 
 public class Customer {
 
     private String customerId;
@@ -10,6 +15,8 @@ public class Customer {
     private String email;
     private double creditBalance; 
 
+
+ 
     public Customer(String customerId, String firstName, String lastName,
                     String fullAddress, String phone, String email, double creditBalance) {
         this.customerId = customerId;
@@ -33,6 +40,22 @@ public class Customer {
     public void setPhone(String phone)             { this.phone = phone; }
     public void setEmail(String email)             { this.email = email; }
     public void setCreditBalance(double balance)   { this.creditBalance = balance; }
+
+    
+     // Overrides equals to prevent duplicates in Collections based on customerId.
+     
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Customer customer = (Customer) obj;
+        return customerId.equals(customer.customerId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(customerId);
+    }
 
     @Override
     public String toString() {

@@ -1,7 +1,11 @@
 package order;
 
 import restaurants.Restaurant;
+import java.util.Objects;
 
+
+ // Represents a delivery Order.
+ 
 public class Order {
 
     private String orderId;
@@ -22,6 +26,9 @@ public class Order {
     private double finalPrice;   
     private String status;       
 
+    /**
+     * Constructs a new Order.
+     */
     public Order(String orderId, String customerId, Restaurant restaurant,
                  int orderDay, int orderMonth, int orderYear, double baseAmount) {
         this.orderId = orderId;
@@ -36,7 +43,7 @@ public class Order {
         this.deliveryDay = 0;     
         this.deliveryMonth = 0;
         this.deliveryYear = 0;
-        this.status = "Sent";
+        this.status = "נשלח"; // Updated to Hebrew status as per requirements
 
         setFinalPrice(baseAmount);
     }
@@ -62,6 +69,22 @@ public class Order {
     public double getBaseAmount()   { return baseAmount; }
     public double getFinalPrice()   { return finalPrice; }
     public String getStatus()       { return status; }
+
+    
+     // Overrides equals to prevent duplicate orders in Maps.
+     
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Order order = (Order) obj;
+        return orderId.equals(order.orderId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(orderId);
+    }
 
     @Override
     public String toString() {

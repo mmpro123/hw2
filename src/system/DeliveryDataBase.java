@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Map;
 
+// Central Database class for managing all the collections and data flows.
 public class DeliveryDataBase {
 
     private Admin systemAdministrator;
@@ -18,10 +19,12 @@ public class DeliveryDataBase {
     private ArrayList<Rider> riders;
     private ArrayList<Order> orders;
     
-    private HashMap<Integer, ArrayList<Order>> customerOrdersMap;
-    private Hashtable<Integer, ArrayList<Restaurant>> customerRestaurantsMap;
-    private HashMap<Integer, Double> customerPaymentsMap;
+    // Keys are now Strings to perfectly match the customerId type.
+    private HashMap<String, ArrayList<Order>> customerOrdersMap;
+    private Hashtable<String, ArrayList<Restaurant>> customerRestaurantsMap;
+    private HashMap<String, Double> customerPaymentsMap;
 
+    // Initializes the database with empty collections and a default system administrator.
     public DeliveryDataBase() {
         this.systemAdministrator = new Admin("System Admin", "admin", "admin", "12345");
         this.restAdmins = new ArrayList<>();
@@ -37,27 +40,23 @@ public class DeliveryDataBase {
 
     public Admin getSystemAdministrator() { return systemAdministrator; }
 
+    // Adds an order to the respective HashMaps and updates the customer's total payments.
     public void addOrderToMaps(String customerId, Order order) {
-        try {
-            int cId = Integer.parseInt(customerId);
-            
-            customerOrdersMap.putIfAbsent(cId, new ArrayList<>());
-            if (!customerOrdersMap.get(cId).contains(order)) {
-                customerOrdersMap.get(cId).add(order);
-            }
-            
-            customerRestaurantsMap.putIfAbsent(cId, new ArrayList<>());
-            if (!customerRestaurantsMap.get(cId).contains(order.getRestaurant())) {
-                customerRestaurantsMap.get(cId).add(order.getRestaurant());
-            }
-            
-            double currentTotal = customerPaymentsMap.getOrDefault(cId, 0.0);
-            customerPaymentsMap.put(cId, currentTotal + order.getFinalPrice());
-        } catch (NumberFormatException e) {
-            System.out.println("Error: Customer ID must be numeric to add to maps.");
+        customerOrdersMap.putIfAbsent(customerId, new ArrayList<>());
+        if (!customerOrdersMap.get(customerId).contains(order)) {
+            customerOrdersMap.get(customerId).add(order);
         }
+        
+        customerRestaurantsMap.putIfAbsent(customerId, new ArrayList<>());
+        if (!customerRestaurantsMap.get(customerId).contains(order.getRestaurant())) {
+            customerRestaurantsMap.get(customerId).add(order.getRestaurant());
+        }
+        
+        double currentTotal = customerPaymentsMap.getOrDefault(customerId, 0.0);
+        customerPaymentsMap.put(customerId, currentTotal + order.getFinalPrice());
     }
 
+    // Gets all active orders for a specific rider.
     public ArrayList<Order> getActiveOrdersForRider(String riderId) {
         ArrayList<Order> activeOrders = new ArrayList<>();
         for (Order o : orders) {
@@ -69,37 +68,35 @@ public class DeliveryDataBase {
         return activeOrders;
     }
 
+    // Retrieves all premium restaurants ordered from by a specific customer.
     public ArrayList<Restaurant> getPremiumRestaurantsForCustomer(Customer c) {
         ArrayList<Restaurant> premiumRests = new ArrayList<>();
-        try {
-            int cId = Integer.parseInt(c.getCustomerId());
-            ArrayList<Restaurant> customerRests = customerRestaurantsMap.get(cId);
-            
-            if (customerRests != null) {
-                for (Restaurant r : customerRests) {
-                    if (r instanceof PremiumRestaurant && !premiumRests.contains(r)) {
-                        premiumRests.add(r);
-                    }
+        ArrayList<Restaurant> customerRests = customerRestaurantsMap.get(c.getCustomerId());
+        
+        if (customerRests != null) {
+            for (Restaurant r : customerRests) {
+                if (r instanceof PremiumRestaurant && !premiumRests.contains(r)) {
+                    premiumRests.add(r);
                 }
             }
-        } catch (NumberFormatException e) {
-            System.out.println("Error: Customer ID format.");
         }
         return premiumRests;
     }
 
+    // Returns the customer with the highest number of orders.
     public Customer getTopCustomer() {
         Customer topCustomer = null;
         int maxOrders = -1;
-        for (Map.Entry<Integer, ArrayList<Order>> entry : customerOrdersMap.entrySet()) {
+        for (Map.Entry<String, ArrayList<Order>> entry : customerOrdersMap.entrySet()) {
             if (entry.getValue().size() > maxOrders) {
                 maxOrders = entry.getValue().size();
-                topCustomer = getCustomer(String.valueOf(entry.getKey()));
+                topCustomer = getCustomer(entry.getKey());
             }
         }
         return topCustomer;
     }
 
+    // Returns the rider with the most completed deliveries.
     public Rider getTopRider() {
         HashMap<String, Integer> riderDeliveries = new HashMap<>();
         for (Order o : orders) {
@@ -119,6 +116,8 @@ public class DeliveryDataBase {
         return topRiderId != null ? getRider(topRiderId) : null;
     }
 
+    // Retrieves open restaurants by their cuisine type.
+    
     public ArrayList<Restaurant> getOpenRestaurantsByCuisine(String cuisine) {
         ArrayList<Restaurant> openList = new ArrayList<>();
         for (Restaurant r : restaurants) {
@@ -182,7 +181,7 @@ public class DeliveryDataBase {
     }
     
     public ArrayList<Order> getOrders() { return orders; }
-    public HashMap<Integer, ArrayList<Order>> getCustomerOrdersMap() { return customerOrdersMap; }
-    public Hashtable<Integer, ArrayList<Restaurant>> getCustomerRestaurantsMap() { return customerRestaurantsMap; }
-    public HashMap<Integer, Double> getCustomerPaymentsMap() { return customerPaymentsMap; }
+    public HashMap<String, ArrayList<Order>> getCustomerOrdersMap() { return customerOrdersMap; }
+    public Hashtable<String, ArrayList<Restaurant>> getCustomerRestaurantsMap() { return customerRestaurantsMap; }
+    public HashMap<String, Double> getCustomerPaymentsMap() { return customerPaymentsMap; }
 }
